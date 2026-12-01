@@ -18,25 +18,25 @@
 ## 1. Tujuan dan Ruang Lingkup
 Praktikum ini membangun alur pencatatan log terpusat untuk aplikasi pendaftaran mahasiswa baru (PMB) yang terdiri atas enam service: app-db, log-db, fluent-bit, auth-service, registration-api, dan verification-worker. Log setiap service dikirim Docker ke Fluent Bit, lalu disimpan ke tabel logs.fluentbit di PostgreSQL khusus log. Pengujian mencakup tiga skenario (normal, insiden, pemulihan) dan satu uji ketahanan, yaitu perilaku pencatatan saat database log dimatikan. Seluruh data bersifat sintetis.
 
-![](img/bab6/media/613abec0474c3a0d7e1500006bc16ce2da2cbf7d.png)
+![](img/613abec0474c3a0d7e1500006bc16ce2da2cbf7d.png)
 
 *Gambar 1. Alur logging aplikasi PMB: dari service, driver fluentd Docker, Fluent Bit, hingga tabel logs.fluentbit.*
 
 ## 2. Persiapan dan Verifikasi Paket
-![](img/bab6/media/26c5218e966c289be487284a65b9726ce890d2a4.png)
+![](img/26c5218e966c289be487284a65b9726ce890d2a4.png)
 
 *Gambar 2. Verifikasi checksum MANIFEST dan hasil validate.sh (tiga unit test lolos, validasi statis selesai).*
 
 Paket dosen diekstrak ke ~/docker-lab/bab-6, lalu seluruh berkas dicocokkan dengan MANIFEST.sha256 sebelum dijalankan. Hasil validate.sh menandai konfigurasi Compose valid dan unit test lolos, termasuk penggantian request_id yang tidak sah. Pesan "Can't list 'tests'" tidak berbahaya: skrip mencari direktori tests di akar proyek, padahal letaknya di app/tests.
 
 ## 3. Masalah dan Diagnosis: Port Tidak Terpublikasi
-![](img/bab6/media/7ceba1926c8433ea3d37351c53ce8f15360b4f71.png)
+![](img/7ceba1926c8433ea3d37351c53ce8f15360b4f71.png)
 
 *Gambar 3. docker compose ps tanpa pemetaan port ke host, dan curl ke 127.0.0.1:8080 serta :2020 gagal.*
 
 Setelah docker compose up dengan opsi build, seluruh service berstatus healthy, tetapi curl ke port 8080 dan 2020 ditolak. Kolom PORTS pada compose ps juga tidak memuat pemetaan ke host. Gejala ini bukan kesalahan perintah curl, melainkan indikasi bahwa port memang tidak terpasang.
 
-![](img/bab6/media/c2892e4e83ca2b96baac804b944f2014a502eb7f.png)
+![](img/c2892e4e83ca2b96baac804b944f2014a502eb7f.png)
 
 *Gambar 4. HostConfig.PortBindings terisi, tetapi NetworkSettings.Ports bernilai null.*
 
@@ -44,14 +44,14 @@ Konfigurasi compose.yaml sudah menuliskan ports (127.0.0.1:8080 dan 127.0.0.1:20
 
 Perbaikan memakai compose.override.yaml: menambahkan jaringan bridge edge-net khusus untuk fluent-bit dan registration-api. Berkas asli tidak diubah sehingga checksum tetap sah. Ini juga disengaja sebagai kompromi: kedua service menjadi memiliki jalur keluar, dan hal itu dicatat pada bagian risiko.
 
-![](img/bab6/media/b46789260995f962b85397b91ce454eed608691e.png)
+![](img/b46789260995f962b85397b91ce454eed608691e.png)
 
 *Gambar 5. compose.override.yaml, validasi konfigurasi, compose ps dengan port terpetakan, dan healthz berstatus ok.*
 
 ## 4. Hasil Skenario Normal, Insiden, dan Pemulihan
 Skenario normal menghasilkan pendaftaran berstatus VERIFIED dengan satu percobaan verifikasi. Skenario insiden mengaktifkan kegagalan layanan verifikasi, sehingga pendaftaran berakhir FAILED dengan kode VERIFY-TIMEOUT setelah tiga percobaan. Log keduanya ditelusuri dengan fungsi chrono() berdasarkan request_id.
 
-![](img/bab6/media/f19bb9dbc9cb67af857f85fd34df28df71a7b2f5.png)
+![](img/f19bb9dbc9cb67af857f85fd34df28df71a7b2f5.png)
 
 *Gambar 6. Kronologi request_id pada skenario normal (4 event) dan insiden (7 event).*
 
@@ -64,7 +64,7 @@ Skenario normal menghasilkan pendaftaran berstatus VERIFIED dengan satu percobaa
 
 Durasi kedua skenario sama-sama 3 detik, sehingga latensi tidak dapat dipakai sebagai pembeda. Perbedaan baru tampak dari jumlah event dan severity: verification_retry (WARN) pada percobaan 1 sampai 3, lalu dependency_timeout (ERROR). Pelajaran praktisnya, pemantauan yang hanya mengandalkan waktu respons akan melewatkan insiden semacam ini.
 
-![](img/bab6/media/3ce5ccf96406cce6784181327c686a08f4999dbf.png)
+![](img/3ce5ccf96406cce6784181327c686a08f4999dbf.png)
 
 *Gambar 7. Ringkasan WARN dan ERROR per service, compose ps saat insiden, dan tabel registrations.*
 
@@ -74,7 +74,7 @@ Saat insiden berlangsung, compose ps tetap menampilkan seluruh service Up dan he
 ### 5.1 Percobaan 1 (konfigurasi bawaan)
 log-db dihentikan, demo-normal dijalankan, lalu log-db dihidupkan kembali. Log Fluent Bit mencatat galat DNS terhadap log-db disusul pesan "chunk cannot be retried", dan metrik menunjukkan dropped_records bernilai 82. Query per menit memperlihatkan celah pada menit 06:03 dan 06:04, sementara chrono untuk request yang dijalankan selama gangguan mengembalikan 0 baris.
 
-![](img/bab6/media/86ff951dbf06feb7d7cdc586a07745aff55902e5.png)
+![](img/86ff951dbf06feb7d7cdc586a07745aff55902e5.png)
 
 *Gambar 8. Metrik dropped_records = 82, query per menit dengan celah, dan chrono kosong (0 baris) serta duplikat 0.*
 
@@ -83,7 +83,7 @@ Penyebabnya, Retry_Limit bawaan Fluent Bit bernilai 1, sehingga chunk dibuang se
 ### 5.2 Percobaan 2 (Retry_Limit no_limits)
 Direktif Retry_Limit no_limits ditambahkan melalui berkas fluent-bit.retry.conf yang dipasang oleh compose.override.yaml, tanpa mengubah konfigurasi asli. Skenario gangguan diulang.
 
-![](img/bab6/media/ccf359700a00c902e8eb54084ba217b3be7a0431.png)
+![](img/ccf359700a00c902e8eb54084ba217b3be7a0431.png)
 
 *Gambar 9. Perubahan Retry_Limit, metrik dropped_records = 0 dan retried_records = 142, query per menit tanpa celah, duplikat 0.*
 
@@ -98,7 +98,7 @@ Direktif Retry_Limit no_limits ditambahkan melalui berkas fluent-bit.retry.conf 
 Lonjakan 45 event pada menit 06:21 menandakan backlog yang dikirim ulang setelah log-db pulih. Kolom time dipertahankan melewati buffer, sehingga event tercatat pada waktu kejadian aslinya, bukan waktu penyimpanan. Angka dropped_records 82 pada metrik dan celah pada database konsisten satu sama lain, tetapi tidak dibandingkan sebagai angka yang persis sama karena satuan hitungnya berbeda (record versus baris per menit).
 
 ## 6. Verifikasi Akhir dan Pembersihan
-![](img/bab6/media/485643b8b14d16fc0dff1f288a743f9eaca0c3fc.png)
+![](img/485643b8b14d16fc0dff1f288a743f9eaca0c3fc.png)
 
 *Gambar 10. chrono percobaan 2 (3 baris) dan keluaran verify.sh serta collect-evidence.sh.*
 

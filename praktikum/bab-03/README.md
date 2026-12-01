@@ -19,11 +19,11 @@
 Praktikum Bab 3 menguji tiga dimensi yang membentuk aplikasi multi-container: network sebagai pengatur keterjangkauan antarservice, mekanisme mount sebagai penentu lokasi dan umur data, serta Compose sebagai model aplikasi deklaratif. Seluruh langkah dikerjakan pada direktori ~/docker-lab/bab-3 di dalam WSL2. Port publikasi diubah dari 8080 menjadi 8081 dan diikat pada 127.0.0.1 karena port 8080 pada host telah ditempati proses lain, sebagaimana terdokumentasi pada laporan Bab 2.
 
 ## 2. User-Defined Bridge dan Resolusi Nama
-![](img/bab3/media/807d5faeee18454fef32470dffea35c0c2d2f006.png)
+![](img/807d5faeee18454fef32470dffea35c0c2d2f006.png)
 
 *Gambar 1. Pembuatan user-defined bridge lab-net dengan subnet 172.20.0.0/16.*
 
-![](img/bab3/media/da911c523e35a1296bfa5a75d85656f6612643fe.png)
+![](img/da911c523e35a1296bfa5a75d85656f6612643fe.png)
 
 *Gambar 2. server-a berhasil meresolusi dan menjangkau server-b melalui nama.*
 
@@ -31,26 +31,26 @@ Nama server-b berhasil diterjemahkan menjadi 172.20.0.3 oleh DNS internal Docker
 
 Sebagai pembanding, percobaan yang sama diulang pada default bridge.
 
-![](img/bab3/media/2deaa1b1d86ebfc9c1083d7fd2f572c6c2003fb9.png)
+![](img/2deaa1b1d86ebfc9c1083d7fd2f572c6c2003fb9.png)
 
 *Gambar 3. Default bridge gagal meresolusi nama container.*
 
 Perintah getent hosts plain-b tidak menghasilkan keluaran sama sekali, dan ping melaporkan bad address 'plain-b'. Kedua container tersebut berjalan normal dan berada pada host yang sama, sehingga kegagalan tersebut murni disebabkan ketiadaan DNS internal pada default bridge. Perbandingan berdampingan ini menjadi bukti empiris untuk soal evaluasi nomor 1.
 
 ## 3. Persistensi Volume, Cadangan, dan tmpfs
-![](img/bab3/media/e67d39b98ab1005bb6fda3aba107e42955950f44.png)
+![](img/e67d39b98ab1005bb6fda3aba107e42955950f44.png)
 
 *Gambar 4. Isi log.txt tetap utuh setelah container penulis dihapus.*
 
 Container writer menulis timestamp ke named volume data-vol setiap lima detik, kemudian dihapus dengan docker rm -f. Container baru yang memasang volume yang sama masih membaca delapan baris catatan waktu, sehingga terbukti volume memiliki lifecycle yang terpisah dari container yang menggunakannya.
 
-![](img/bab3/media/fd7042b0b107fb07facf26798bf9dff9026b3ddf.png)
+![](img/fd7042b0b107fb07facf26798bf9dff9026b3ddf.png)
 
 *Gambar 5. Cadangan volume dihasilkan melalui container alpine sekali pakai.*
 
 Cadangan dibuat dengan memasang volume secara read-only dan direktori kerja host sebagai tujuan, menghasilkan arsip berukuran 182 byte. Pola ini penting karena tidak memerlukan akses langsung ke /var/lib/docker/volumes pada host dan dapat dijalankan tanpa menghentikan seluruh sistem.
 
-![](img/bab3/media/fea7954d6f809ecbe665dd9baac00e80ec854931.png)
+![](img/fea7954d6f809ecbe665dd9baac00e80ec854931.png)
 
 *Gambar 6. Data pada tmpfs hilang setelah container dimulai ulang.*
 
@@ -59,25 +59,25 @@ Mount tmpfs dibuat dengan batas ukuran 64 MB dan mode 1770. Berkas uji.txt berha
 ## 4. Stack Compose Tiga Lapis
 Berkas compose.yaml mendefinisikan tiga service, dua network, dan satu named volume. Model akhir diperiksa terlebih dahulu melalui docker compose config sebelum dijalankan.
 
-![](img/bab3/media/4448988046410d4721d7c1a22a4b96c35ac9918d.png)
+![](img/4448988046410d4721d7c1a22a4b96c35ac9918d.png)
 
 *Gambar 7. Model hasil resolusi menampilkan nama project bab-3 dan dependency yang efektif.*
 
 Keluaran tersebut memperlihatkan dua jenis dependency yang berbeda. Service app menunggu db dengan condition service_healthy, sedangkan web menunggu app hanya dengan condition service_started yang merupakan nilai bawaan. Perbedaan ini menjadi jawaban empiris untuk soal evaluasi nomor 4: service_started hanya menjamin container telah dibuat, sedangkan service_healthy menjamin dependency benar-benar siap melayani.
 
-![](img/bab3/media/2738dc05c6262921e278be1911992eae67df1f9e.png)
+![](img/2738dc05c6262921e278be1911992eae67df1f9e.png)
 
 *Gambar 8. Seluruh resource dibuat dengan prefix nama project bab-3.*
 
 Network bab-3_backend, bab-3_frontend, dan volume bab-3_pg-data dibuat dengan prefix nama project, sesuai mekanisme penamaan Compose yang memisahkan stack antardirektori. Container db mencapai status Healthy lebih dahulu, baru kemudian app dan web dijalankan, yang membuktikan healthcheck benar-benar menahan urutan startup.
 
-![](img/bab3/media/94f21cd84faa1159718111ae2076c56ca672b4a5.png)
+![](img/94f21cd84faa1159718111ae2076c56ca672b4a5.png)
 
 *Gambar 9. Tiga service berjalan; hanya web yang memublikasikan port.*
 
 Kolom PORTS memperlihatkan penerapan prinsip least exposure. Hanya web yang memiliki pemetaan 127.0.0.1:8081-\>80/tcp, sedangkan app dan db masing-masing hanya menampilkan 5000/tcp dan 5432/tcp tanpa panah pemetaan sehingga tidak dapat dijangkau dari luar host. Status db tercatat sebagai healthy, membuktikan probe pg_isready berjalan periodik.
 
-![](img/bab3/media/4e0b2dc26f66cc85cdba4ef465ee1e04ef93511c.png)
+![](img/4e0b2dc26f66cc85cdba4ef465ee1e04ef93511c.png)
 
 *Gambar 10. Endpoint /health menampilkan versi PostgreSQL dari basis data.*
 
@@ -85,7 +85,7 @@ Permintaan ke 127.0.0.1:8081/ mengembalikan halaman statis dari bind mount, seda
 
 ## 5. Analisis Masalah dan Diagnosis
 ### 5.1 Peringatan read-only pada entrypoint Nginx
-![](img/bab3/media/55118b185b76f7fbc7d8ee1f73b89b49d9fc2ec6.png)
+![](img/55118b185b76f7fbc7d8ee1f73b89b49d9fc2ec6.png)
 
 *Gambar 11. Pesan can not modify pada entrypoint Nginx saat startup.*
 

@@ -19,7 +19,7 @@
 Praktikum Bab 4 membangun stack web service tiga lapis yang terdiri dari Nginx sebagai reverse proxy dan TLS termination, Apache httpd sebagai origin server untuk konten statis, dan Flask sebagai backend API. Seluruh langkah dikerjakan pada direktori ~/docker-lab/web-stack di dalam WSL2. Port publikasi diubah dari 8080 menjadi 8081 dan dari 8443 menjadi 8444, keduanya diikat pada 127.0.0.1, karena port 8080 pada host telah ditempati proses lain sebagaimana terdokumentasi pada laporan Bab 2.
 
 ## 2. Arsitektur Stack dan Diagram Alur
-![](img/bab4/media/e96e27e3064a83cf68bcef0705fdd308c2c2885f.png)
+![](img/e96e27e3064a83cf68bcef0705fdd308c2c2885f.png)
 
 *Gambar 1. Diagram empat lapisan stack web service: ingress, Docker host, internal network, dan bind mount.*
 
@@ -28,24 +28,24 @@ Diagram ini menggambarkan empat lapisan yang dibangun pada praktikum. Lapisan 1 
 Setiap elemen pada diagram ini memiliki padanan langsung pada langkah praktikum yang dikerjakan. Kotak TLS Termination pada Lapisan 2 adalah blok server 443 pada berkas nginx/conf/default.conf yang dibangun pada bagian 4. Panah Reverse Proxy Routing dengan label location /api/ dan location / adalah dua blok location pada berkas konfigurasi yang sama, dan kedua jalur ini dibuktikan secara terpisah pada bagian 5. Kotak Mount Direktori Sites pada Lapisan 4 adalah bind mount ./apache/sites ke /usr/local/apache2/htdocs, dan isinya adalah berkas index.html yang dibuat pada bagian 3.
 
 ## 3. Bukti Persiapan: Sertifikat, Konten, dan Konfigurasi
-![](img/bab4/media/ffbd4bae7ac3e37f1143d99c284a7283eacff380.png)
+![](img/ffbd4bae7ac3e37f1143d99c284a7283eacff380.png)
 
 *Gambar 2. Sertifikat TLS self-signed dengan masa berlaku 3 Oktober 2026 sampai 3 Oktober 2027.*
 
 Sertifikat dibuat dengan openssl req menggunakan RSA 2048 bit dan masa berlaku 365 hari. Verifikasi subject dan tanggal melalui openssl x509 -noout -subject -dates mengonfirmasi CN=localhost dengan rentang notBefore dan notAfter yang sesuai perintah. Konten statis Apache disiapkan secara manual pada apache/sites/index.html karena naskah bab tidak menyediakan contoh berkas untuk direktori tersebut.
 
-![](img/bab4/media/621567cdf9288ef7275712b321a5de9c02142040.png)
+![](img/621567cdf9288ef7275712b321a5de9c02142040.png)
 
 *Gambar 3. Konfigurasi Nginx dengan dua blok server: port 80 untuk HTTP dan port 443 untuk TLS.*
 
 Konfigurasi Nginx disusun dengan dua blok server karena naskah bab hanya memberi contoh blok HTTP tanpa blok TLS, padahal poin verifikasi ketiga mewajibkan HTTPS berjalan di port 8443. Blok pertama menangani routing HTTP biasa dengan dua location, yaitu / menuju apache-web dan /api/ menuju flask-app. Blok kedua menambahkan listen 443 ssl beserta rujukan ke sertifikat dan private key hasil Gambar 2. Header proxy_set_header Host, X-Real-IP, X-Forwarded-For, dan X-Forwarded-Proto ditambahkan secara eksplisit pada kedua location agar backend menerima informasi asal request yang lengkap, sesuai anjuran landasan teori bab ini.
 
 ## 4. Bukti Eksekusi Stack
-![](img/bab4/media/c9404c7db20d51b0111df08f5fe44b9f633bbb05.png)
+![](img/c9404c7db20d51b0111df08f5fe44b9f633bbb05.png)
 
 *Gambar 4. Seluruh service berhasil dibangun dan dijalankan, 15/15 resource up.*
 
-![](img/bab4/media/dfd68cca0ed4877b9589cce84f28641903c43c1e.png)
+![](img/dfd68cca0ed4877b9589cce84f28641903c43c1e.png)
 
 *Gambar 5. Hanya proxy yang memublikasikan port; apache-web dan flask-app tidak memiliki pemetaan ke host.*
 
@@ -53,7 +53,7 @@ Kolom PORTS pada Gambar 5 membuktikan penerapan prinsip least exposure yang diba
 
 ## 5. Analisis Masalah dan Diagnosis
 ### 5.1 Peringatan ServerName pada Apache
-![](img/bab4/media/42acebd650444ccdfcb5ab7aeb13858ec17da870.png)
+![](img/42acebd650444ccdfcb5ab7aeb13858ec17da870.png)
 
 *Gambar 6. Log awal menampilkan peringatan AH00558 dari Apache, serta peringatan read-only dari entrypoint Nginx.*
 
@@ -61,7 +61,7 @@ Gejala: log apache-web menampilkan AH00558, yaitu peringatan bahwa Apache tidak 
 
 Perbaikan dilakukan dengan menambahkan directive command pada service apache-web di compose.yaml, yang menyisipkan baris ServerName localhost ke httpd.conf sebelum proses httpd-foreground dijalankan, tanpa perlu membangun image turunan baru.
 
-![](img/bab4/media/e983554277dcb10999c71e9e7a08c637d3bbf934.png)
+![](img/e983554277dcb10999c71e9e7a08c637d3bbf934.png)
 
 *Gambar 7. Log setelah perbaikan tidak lagi menampilkan AH00558.*
 
@@ -71,23 +71,23 @@ Verifikasi pada Gambar 7 menunjukkan log apache-web setelah container dibangun u
 Pada Gambar 6 baris proxy-1 juga menampilkan pesan can not modify /etc/nginx/conf.d/default.conf (read-only file system?), identik dengan temuan pada Bab 3. Diagnosisnya sama: skrip entrypoint bawaan image Nginx berupaya menambahkan listener IPv6 secara otomatis ke berkas konfigurasi yang dipasang sebagai bind mount read-only. Kemunculan pesan yang sama pada dua bab berbeda menjadi bukti tambahan bahwa kontrol read-only pada bind mount konsisten diberlakukan oleh kernel di setiap praktikum yang memakainya, bukan kejadian kebetulan satu kali.
 
 ## 6. Pembuktian Routing dan Isolasi Backend
-![](img/bab4/media/ae342a01e4a0958f46229ac778c5be31fdbc337a.png)
+![](img/ae342a01e4a0958f46229ac778c5be31fdbc337a.png)
 
 *Gambar 8. Proxy menjangkau Apache melalui nama service dan menerima halaman index.html.*
 
-![](img/bab4/media/0de489fa7aded48d989a7b21ab9d3dd486055d90.png)
+![](img/0de489fa7aded48d989a7b21ab9d3dd486055d90.png)
 
 *Gambar 9. Permintaan ke /api/ diteruskan ke Flask dan mengembalikan JSON berisi header forwarded.*
 
 Dua jalur routing dibuktikan terpisah. Permintaan ke / pada Gambar 8 diproses oleh location / dan diteruskan ke apache-web, mengembalikan konten HTML yang disiapkan pada bagian 3. Permintaan ke /api/ pada Gambar 9 diproses oleh location /api/ dan diteruskan ke flask-app, mengembalikan JSON yang mencantumkan header X-Forwarded-For dan Host persis seperti yang dikirim proxy. Nilai host_header yang konsisten menunjukkan angka 127.0.0.1 pada seluruh pengujian membuktikan bahwa proxy_set_header Host \$host bekerja sebagaimana dikonfigurasi.
 
-![](img/bab4/media/662285d93d8c456a03d87310a49fe529bfe6f4b0.png)
+![](img/662285d93d8c456a03d87310a49fe529bfe6f4b0.png)
 
 *Gambar 10. Koneksi TLS berhasil dengan TLSv1.3, dan access log Nginx mencatat kedua request sebelumnya.*
 
 Permintaan HTTPS ke port 8444 berhasil melakukan handshake TLSv1.3 dengan cipher TLS_AES_256_GCM_SHA384, dan subject sertifikat yang ditampilkan curl sesuai dengan Gambar 2. Opsi -k digunakan karena sertifikat self-signed tidak dipercaya oleh trust store curl secara default, bukan karena kesalahan konfigurasi TLS itu sendiri. access.log pada bagian bawah Gambar 10 mencatat dua request sebelumnya dengan format waktu, method, path, status, dan ukuran respons yang konsisten.
 
-![](img/bab4/media/77acdf61a3bed4058d7afde33c1eeaa5f6d38545.png)
+![](img/77acdf61a3bed4058d7afde33c1eeaa5f6d38545.png)
 
 *Gambar 11. Flask dapat dijangkau dari dalam network oleh proxy, tetapi tidak dapat diakses langsung dari host.*
 

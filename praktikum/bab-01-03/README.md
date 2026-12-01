@@ -54,14 +54,14 @@ Aset yang saya lindungi adalah kode aplikasi, kredensial sintetis, image hasil b
 ### 3.1 Bukti Instalasi
 Saya memasang Docker Engine melalui repositori resmi Docker, bukan lagi melalui Docker Desktop seperti pada Bab 1. Perubahan ini saya lakukan agar seluruh praktikum berjalan native di dalam WSL.
 
-![](img/bab1-3/media/94ced3154fde7860926762a4f7425d2f5e03eb0a.png)
+![](img/94ced3154fde7860926762a4f7425d2f5e03eb0a.png)
 
 *Gambar 1. Docker Engine 29.8.0 aktif dengan containerd 2.3.4 dan runc 1.5.1.*
 
 Versi yang tercatat pada bab ini berbeda dari baseline Bab 1 karena sumber instalasinya berganti. Saya mencatat perbedaan tersebut secara sengaja, sebab reproduksibilitas hasil menuntut kejelasan versi pada setiap titik eksperimen.
 
 ### 3.2 Masalah Jaringan yang Saya Temukan
-![](img/bab1-3/media/a23db1892a97923a106bc1064064e362af5e9939.png)
+![](img/a23db1892a97923a106bc1064064e362af5e9939.png)
 
 *Gambar 2. Penarikan image gagal dengan pesan network is unreachable.*
 
@@ -72,31 +72,31 @@ Selain itu, apt update sempat menolak berkas rilis dengan alasan belum berlaku u
 ### 3.3 Masalah Port pada Host
 Container Nginx berjalan normal dan dapat diakses melalui curl dari dalam WSL, tetapi peramban pada host menampilkan ERR_EMPTY_RESPONSE. Saya membedakan pesan itu dari ERR_CONNECTION_REFUSED: koneksi diterima lalu ditutup tanpa data, berarti ada proses yang mendengarkan tetapi bukan Docker. Saya memeriksa kepemilikan port dari sisi Windows.
 
-![](img/bab1-3/media/13a346e62cc814bb2f100989d537e1384df6bb51.png)
+![](img/13a346e62cc814bb2f100989d537e1384df6bb51.png)
 
 *Gambar 3. Tiga pengikatan berbeda pada port 8080.*
 
 PID 17100 mengikat 0.0.0.0 dan \[::\] sebagai relai port Docker, sedangkan PID 6780 mengikat khusus \[::1\] yang merupakan loopback IPv6. Peramban menerjemahkan localhost ke ::1 lebih dahulu, dan pengikatan spesifik selalu mengalahkan pengikatan wildcard, sehingga permintaan saya mendarat pada proses yang salah. Saya membuktikannya dengan mengakses alamat IPv4 secara eksplisit.
 
-![](img/bab1-3/media/66bda65ddfb2794800e86cea18d5ce0c96793135.png)
+![](img/66bda65ddfb2794800e86cea18d5ce0c96793135.png)
 
 *Gambar 4. Akses melalui 127.0.0.1:8080 berhasil.*
 
 Saya mencatat satu hal yang cukup ironis. IPv6 menjadi penyebab dua kegagalan dengan arah berlawanan dalam satu praktikum, yaitu WSL yang tidak memiliki rute IPv6 keluar dan Windows yang justru mengutamakan IPv6 pada resolusi localhost.
 
 ### 3.4 Image Buatan Sendiri dan Analisis Lapisan
-![](img/bab1-3/media/f8a4e1f64dba0908f589d0ad7bb87536f9290a67.png)
+![](img/f8a4e1f64dba0908f589d0ad7bb87536f9290a67.png)
 
 *Gambar 5. Image pens-web:1.0 diakses melalui 127.0.0.1:9090.*
 
-![](img/bab1-3/media/51d229f65710ee46b343eb29a1d618ef036c0602.png)
+![](img/51d229f65710ee46b343eb29a1d618ef036c0602.png)
 
 *Gambar 6. Empat lapisan teratas hasil docker history pens-web:1.0.*
 
 Hanya empat lapisan teratas yang berumur empat menit, yaitu CMD, EXPOSE, COPY, dan LABEL. Seluruh lapisan di bawahnya berumur sembilan belas bulan dan saya warisi utuh dari image dasar. Dari keempatnya, hanya COPY yang menambah data sebesar 24,6 kB, sedangkan tiga lainnya berukuran 0 B karena hanya berupa metadata. Berkas index.html saya hanya sekitar 60 byte, sehingga selisihnya merupakan overhead metadata sistem berkas. Kesimpulan saya, lapisan tidak pernah benar-benar gratis sekecil apa pun isinya.
 
 ### 3.5 Pembuktian EXPOSE dan Pemetaan Port
-![](img/bab1-3/media/5848a82c51f6e5266c2466cde3cf5a0e3c3ac13a.png)
+![](img/5848a82c51f6e5266c2466cde3cf5a0e3c3ac13a.png)
 
 *Gambar 7. Container tanpa opsi -p tidak dapat diakses meskipun EXPOSE 80 tercantum.*
 
@@ -104,24 +104,24 @@ Saya menjalankan dua container dari image yang sama persis. Container pens-app m
 
 ## 4. Bab 3: Network, Volume, tmpfs, dan Compose
 ### 4.1 Resolusi Nama pada User-Defined Bridge
-![](img/bab1-3/media/da911c523e35a1296bfa5a75d85656f6612643fe.png)
+![](img/da911c523e35a1296bfa5a75d85656f6612643fe.png)
 
 *Gambar 8. server-a berhasil meresolusi dan menjangkau server-b melalui nama.*
 
-![](img/bab1-3/media/2deaa1b1d86ebfc9c1083d7fd2f572c6c2003fb9.png)
+![](img/2deaa1b1d86ebfc9c1083d7fd2f572c6c2003fb9.png)
 
 *Gambar 9. Default bridge gagal meresolusi nama container.*
 
 Pada user-defined bridge, nama server-b diterjemahkan menjadi 172.20.0.3 dan tiga paket terkirim tanpa kehilangan. Pada default bridge, getent hosts plain-b tidak menghasilkan keluaran sama sekali dan ping melaporkan bad address. Kedua container tersebut berjalan normal pada host yang sama, sehingga kegagalan itu murni disebabkan ketiadaan DNS internal pada default bridge.
 
 ### 4.2 Volume, Cadangan, dan tmpfs
-![](img/bab1-3/media/e67d39b98ab1005bb6fda3aba107e42955950f44.png)
+![](img/e67d39b98ab1005bb6fda3aba107e42955950f44.png)
 
 *Gambar 10. Isi log.txt tetap utuh setelah container penulis saya hapus.*
 
 Container writer menulis timestamp ke named volume setiap lima detik, lalu saya hapus paksa. Container baru yang memasang volume yang sama masih membaca delapan baris catatan waktu, sehingga volume terbukti memiliki lifecycle terpisah dari container. Saya kemudian membuat cadangan dengan memasang volume secara read-only dan direktori kerja host sebagai tujuan, menghasilkan arsip 182 byte. Pola ini saya pilih karena tidak memerlukan akses langsung ke /var/lib/docker/volumes pada host.
 
-![](img/bab1-3/media/fea7954d6f809ecbe665dd9baac00e80ec854931.png)
+![](img/fea7954d6f809ecbe665dd9baac00e80ec854931.png)
 
 *Gambar 11. Data pada tmpfs hilang setelah container dimulai ulang.*
 
@@ -130,26 +130,26 @@ Saya membuat mount tmpfs dengan batas 64 MB dan mode 1770. Berkas uji berhasil d
 ### 4.3 Stack Compose Tiga Lapis
 Saya menyusun stack berisi Nginx, Flask, dan PostgreSQL dengan dua network terpisah. Port publikasi saya ubah dari 8080 menjadi 8081 dan saya ikat pada 127.0.0.1, karena port 8080 pada host saya sudah ditempati proses lain sebagaimana terdokumentasi pada bagian 3.3.
 
-![](img/bab1-3/media/2738dc05c6262921e278be1911992eae67df1f9e.png)
+![](img/2738dc05c6262921e278be1911992eae67df1f9e.png)
 
 *Gambar 12. Seluruh resource dibuat dengan prefix nama project bab-3.*
 
 Container db mencapai status Healthy lebih dahulu, baru kemudian app dan web dijalankan. Ini membuktikan condition service_healthy benar-benar menahan urutan startup, bukan sekadar mengatur urutan pembuatan container.
 
-![](img/bab1-3/media/94f21cd84faa1159718111ae2076c56ca672b4a5.png)
+![](img/94f21cd84faa1159718111ae2076c56ca672b4a5.png)
 
 *Gambar 13. Tiga service berjalan, hanya web yang memublikasikan port.*
 
 Kolom PORTS memperlihatkan penerapan prinsip least exposure yang saya rancang. Hanya web yang memiliki pemetaan 127.0.0.1:8081 menuju 80/tcp, sedangkan app dan db hanya menampilkan 5000/tcp dan 5432/tcp tanpa panah sehingga tidak dapat dijangkau dari luar host.
 
-![](img/bab1-3/media/4e0b2dc26f66cc85cdba4ef465ee1e04ef93511c.png)
+![](img/4e0b2dc26f66cc85cdba4ef465ee1e04ef93511c.png)
 
 *Gambar 14. Endpoint /health menampilkan versi PostgreSQL.*
 
 Satu respons ini membuktikan tiga hal sekaligus bagi saya: Nginx berhasil mem-proxy ke app melalui nama service pada network frontend, Flask berhasil terhubung ke db melalui nama service pada network backend, dan seluruh komunikasi berlangsung tanpa satu pun port internal dipublikasikan ke host.
 
 ### 4.4 Peringatan Read-Only pada Entrypoint Nginx
-![](img/bab1-3/media/55118b185b76f7fbc7d8ee1f73b89b49d9fc2ec6.png)
+![](img/55118b185b76f7fbc7d8ee1f73b89b49d9fc2ec6.png)
 
 *Gambar 15. Pesan can not modify pada entrypoint Nginx saat startup.*
 

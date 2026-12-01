@@ -22,7 +22,7 @@ Departemen Teknik Informatika dan Komputer
 ## 1. Tujuan dan Ruang Lingkup
 Praktikum ini membangun sistem pemantauan resource berbasis metrik. Node Exporter mengekspos metrik host, cAdvisor mengekspos metrik container, Prometheus men-scrape keduanya setiap 15 detik lalu menyimpannya sebagai time series, dan Grafana menampilkan hasilnya. Berbeda dengan Bab 6 yang mencatat peristiwa (log), bab ini mencatat angka berkala. Metrik menjawab apa yang sedang terjadi, sedangkan log menjawab mengapa hal itu terjadi.
 
-![](img/bab7/media/image1.png)
+![](img/image1.png)
 
 *Gambar 1. Arsitektur lab Bab 7. Prometheus yang mendatangi target (model pull), bukan target yang mengirim data.*
 
@@ -30,98 +30,98 @@ Praktikum ini membangun sistem pemantauan resource berbasis metrik. Node Exporte
 Seluruh pekerjaan dilakukan di ~/docker-lab/bab-7. Berikut tahapan persiapan, masing-masing dengan buktinya.
 
 ### 2.1 Direktori dan berkas lingkungan
-![](img/bab7/media/image2.png)
+![](img/image2.png)
 
 *Gambar 2. Struktur direktori dibuat dengan satu perintah mkdir -p (rules, tests, provisioning, dashboards, scripts, reports).*
 
-![](img/bab7/media/image3.png)
+![](img/image3.png)
 
 *Gambar 3. .env.example disalin menjadi .env.*
 
-![](img/bab7/media/image4.png)
+![](img/image4.png)
 
 *Gambar 4. Izin .env dibatasi 600.*
 
-![](img/bab7/media/image5.png)
+![](img/image5.png)
 
 *Gambar 5. .gitignore menahan .env dan reports.*
 
 ### 2.2 Sepuluh berkas konfigurasi
 Sepuluh berkas konfigurasi kemudian ditulis, berurutan sebagai berikut.
 
-![](img/bab7/media/image6.png)
+![](img/image6.png)
 
 *Gambar 6. compose.yaml: lima layanan, jaringan, volume, profil load.*
 
-![](img/bab7/media/image7.png)
+![](img/image7.png)
 
 *Gambar 7. prometheus.yml: tiga target scrape, interval 15 detik.*
 
-![](img/bab7/media/image8.png)
+![](img/image8.png)
 
 *Gambar 8. recording-rules.yml: lima recording rule.*
 
-![](img/bab7/media/image9.png)
+![](img/image9.png)
 
 *Gambar 9. alert-rules.yml: lima alert rule.*
 
-![](img/bab7/media/image10.png)
+![](img/image10.png)
 
 *Gambar 10. rules.test.yml: unit test TargetDown.*
 
-![](img/bab7/media/image11.png)
+![](img/image11.png)
 
 *Gambar 11. datasources.yml: data source Grafana.*
 
-![](img/bab7/media/image12.png)
+![](img/image12.png)
 
 *Gambar 12. provider.yml: provisioning dashboard.*
 
-![](img/bab7/media/image13.png)
+![](img/image13.png)
 
 *Gambar 13. Dashboard JSON yang diprovisi.*
 
-![](img/bab7/media/image14.png)
+![](img/image14.png)
 
 *Gambar 14. verify-stack.sh: skrip verifikasi stack.*
 
-![](img/bab7/media/image15.png)
+![](img/image15.png)
 
 *Gambar 15. connect-bab6.sh: skrip integrasi log Bab 6.*
 
 ### 2.3 Validasi statis
 Validasi dijalankan sebelum stack menyala: bash -n pada kedua skrip, docker compose config, validasi JSON dashboard, promtool check config, dan promtool test rules. Seluruhnya bersih, dan promtool menemukan 2 berkas rule (5 recording rule, 5 alert rule). Unit test hanya membuktikan logika TargetDown secara deterministik, bukan bahwa target, jaringan, atau notifikasi berfungsi.
 
-![](img/bab7/media/image16.png)
+![](img/image16.png)
 
 *Gambar 16. Validasi skrip, Compose, dan JSON.*
 
-![](img/bab7/media/image17.png)
+![](img/image17.png)
 
 *Gambar 17. promtool check config dan rule.*
 
-![](img/bab7/media/image18.png)
+![](img/image18.png)
 
 *Gambar 18. promtool test rules: SUCCESS.*
 
 Stack Bab 6 dinyalakan kembali sebagai prasyarat integrasi log yang bersifat opsional. Satu penyesuaian pada compose.yaml dijelaskan pada bagian 8.1.
 
-![](img/bab7/media/image19.png)
+![](img/image19.png)
 
 *Gambar 19. Stack Bab 6 berjalan kembali (12 resource), port 8080, 2020, dan 24224 terpetakan ke host.*
 
 ## 3. Hasil Pengamatan Metrik
 Seluruh query dijalankan pada antarmuka Prometheus (127.0.0.1:9090) dengan rentang satu jam. Nilai dibaca dari grafik sehingga bersifat perkiraan visual.
 
-![](img/bab7/media/image20.png)
+![](img/image20.png)
 
 *Gambar 20. Query up memuat tiga series: cadvisor:8080, node-exporter:9100, dan prometheus:9090, seluruhnya berakhir pada nilai 1.*
 
-![](img/bab7/media/image21.png)
+![](img/image21.png)
 
 *Gambar 21. Utilisasi CPU host (atas) dan memori host (bawah) dari recording rule.*
 
-![](img/bab7/media/image22.png)
+![](img/image22.png)
 
 *Gambar 22. Lima container teratas berdasarkan CPU (atas) dan memori working set (bawah).*
 
@@ -130,11 +130,11 @@ CPU host dimulai sekitar 90 persen lalu turun menjadi sekitar 15 persen dalam be
 CPU: cAdvisor konsisten sekitar 0,024 core, Grafana sempat melonjak hingga sekitar 0,058 core pada sekitar pukul 09:16 (login dan provisioning), Node Exporter hampir tidak terukur. Memori: Grafana terbesar (sekitar 190 sampai 277 MB), satu series lain sekitar 110 sampai 120 MB (diduga Prometheus), cAdvisor sekitar 35 sampai 50 MB, Node Exporter sekitar 8 MB.
 
 ## 4. Uji Beban dan Alert
-![](img/bab7/media/image23.png)
+![](img/image23.png)
 
 *Gambar 23. load-generator dinyalakan dengan profil load, lalu dihentikan dan dihapus.*
 
-![](img/bab7/media/image24.png)
+![](img/image24.png)
 
 *Gambar 24. CPU load-generator (atas) dan status alert ContainerHighCPU (bawah).*
 
@@ -143,19 +143,19 @@ Generator beban dibatasi cpus: 0.50. Query container:cpu_usage_cores:rate1m untu
 ## 5. Uji Negatif TargetDown
 Untuk membuktikan bahwa kegagalan target terdeteksi, container node-exporter dihentikan, lalu perubahan diamati lewat metrik up dan series ALERTS.
 
-![](img/bab7/media/image25.png)
+![](img/image25.png)
 
 *Gambar 25. node-exporter dihentikan dengan docker compose stop.*
 
-![](img/bab7/media/image26.png)
+![](img/image26.png)
 
 *Gambar 26. up{job="node-exporter"} turun dari 1 ke 0 sekitar pukul 09:39 (nilai 0 sebelum sekitar 09:14 terjadi karena stack belum berjalan).*
 
-![](img/bab7/media/image27.png)
+![](img/image27.png)
 
 *Gambar 27. ALERTS TargetDown berstatus firing pada 09:40:26Z (severity warning, category availability, instance node-exporter:9100).*
 
-![](img/bab7/media/image28.png)
+![](img/image28.png)
 
 *Gambar 28. node-exporter dijalankan kembali setelah pengamatan.*
 
@@ -169,20 +169,20 @@ Skrip connect-bab6.sh semula ditulis untuk Bab 6 versi umum, sedangkan stack Bab
 
 Grafana memakai user grafana_reader yang hanya berhak membaca schema logs, sesuai prinsip hak minimum. Pemeriksaan dengan user tersebut menampilkan tabel logs.fluentbit milik log_admin dan berhasil menghitung 2193 baris, sehingga hak baca terbukti, bukan sekadar hak melihat nama tabel.
 
-![](img/bab7/media/image29.png)
+![](img/image29.png)
 
 *Gambar 29. Hak baca grafana_reader pada schema logs, search_path, serta verifikasi \dt dan count(\*) sebanyak 2193 baris.*
 
 Skrip yang sudah disesuaikan kemudian dijalankan. Skrip menyambungkan container log-db ke jaringan bab7-monitoring-net dengan alias postgres-db, lalu memastikan role dan hak aksesnya.
 
-![](img/bab7/media/image30.png)
+![](img/image30.png)
 
 *Gambar 30. Percobaan pertama berhenti karena POSTGRES_USER tidak terdefinisi; setelah skrip disunting, connect-bab6.sh berhasil hingga pesan OK.*
 
 ### 6.2 Query log di Grafana
 Data source PostgreSQL Logs Bab 6 semula mengarah ke database labdb. Nilai itu diganti menjadi logdb melalui variabel POSTGRES_DB di .env, lalu container Grafana dibuat ulang agar nilai baru terbaca. Query pada Explore kemudian menampilkan log dari pmb-lab-auth-service-1 dan pmb-lab-registration-api-1, lengkap dengan tag, sumber, dan isi pesan.
 
-![](img/bab7/media/image31.png)
+![](img/image31.png)
 
 *Gambar 31. Explore Grafana menampilkan log Bab 6 dari tabel logs.fluentbit.*
 
@@ -205,18 +205,18 @@ Waktu pada kolom time tampil pukul 17:32, sedangkan isi log mencatat 10:32. Seli
 ### 8.1 Mount rslave ditolak pada WSL 2
 Gejala: docker compose up -d membuat tiga container, tetapi node-exporter gagal dengan pesan path / is mounted on / but it is not a shared or slave mount. Diagnosis: compose.yaml memasang volume host sebagai /:/host:ro,rslave. Opsi rslave mensyaratkan mount sumber bertipe shared atau slave, sedangkan pada WSL 2 direktori akar bertipe private, sehingga daemon menolaknya. Perbaikan: opsi rslave dihapus sehingga volume menjadi /:/host:ro, lalu docker compose config dengan opsi quiet dijalankan untuk memastikan berkas valid dan up -d diulang. Dampak: Node Exporter hanya melihat mount host seperti saat container dimulai, dan hal itu tidak memengaruhi pengamatan CPU, memori, dan disk pada lab ini.
 
-![](img/bab7/media/image32.png)
+![](img/image32.png)
 
 *Gambar 32. Galat rslave, penyuntingan compose.yaml, validasi config, dan up -d yang berhasil (4 container berjalan).*
 
 ### 8.2 Penarikan image gagal akibat digest tidak cocok
 Gejala: docker compose pull berhenti pada image Grafana dengan pesan unexpected commit digest, berulang meski folder ingest containerd dibersihkan. Sebelumnya, ruang disk C: sempat habis (tersisa 4,72 GB) dan merusak disk virtual WSL, yang lalu dipulihkan (29,4 GB bebas). Diagnosis: pembersihan ingest tidak menyelesaikan masalah, sehingga dugaan bahwa folder itu penyebabnya tidak terbukti. Perbaikan yang berhasil adalah beralih dari image store containerd ke overlay2, lalu mengulang pull. Penyebab pasti belum dibuktikan; kerusakan akibat disk penuh hanya dugaan.
 
-![](img/bab7/media/image33.png)
+![](img/image33.png)
 
 *Gambar 33. Penarikan gagal: digest commit tidak sesuai.*
 
-![](img/bab7/media/image34.png)
+![](img/image34.png)
 
 *Gambar 34. Setelah beralih ke overlay2, pull 35/35 berhasil.*
 

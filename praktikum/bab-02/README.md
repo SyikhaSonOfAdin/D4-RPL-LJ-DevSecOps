@@ -21,7 +21,7 @@ Praktikum Bab 2 bertujuan memasang Docker Engine pada Ubuntu, menjalankan contai
 ## 2. Bukti Instalasi Docker Engine
 Instalasi dilakukan melalui repositori resmi Docker. Perintah docker version menampilkan bagian Client dan Server, yang membuktikan daemon aktif dan dapat dihubungi tanpa hak root.
 
-![](img/bab2/media/94ced3154fde7860926762a4f7425d2f5e03eb0a.png)
+![](img/94ced3154fde7860926762a4f7425d2f5e03eb0a.png)
 
 *Gambar 1. Keluaran docker version — Client dan Server aktif.*
 
@@ -31,7 +31,7 @@ Keluaran tersebut sekaligus memperlihatkan pemisahan lapisan runtime yang dibaha
 Tiga masalah muncul selama praktikum. Ketiganya dicatat apa adanya karena proses diagnosis merupakan bagian yang dinilai pada laporan ini.
 
 ### 3.1 Kegagalan docker pull akibat ketiadaan rute IPv6
-![](img/bab2/media/a23db1892a97923a106bc1064064e362af5e9939.png)
+![](img/a23db1892a97923a106bc1064064e362af5e9939.png)
 
 *Gambar 2. Galat network is unreachable pada docker run hello-world.*
 
@@ -45,7 +45,7 @@ printf 'net.ipv6.conf.all.disable_ipv6=1\nnet.ipv6.conf.default.disable_ipv6=1\n
 
 sudo sysctl --system && sudo systemctl restart docker
 
-![](img/bab2/media/72802e5afddb8a94b319b8998d0d81d1f43cc82a.png)
+![](img/72802e5afddb8a94b319b8998d0d81d1f43cc82a.png)
 
 *Gambar 3. Penarikan image berhasil setelah perbaikan rute.*
 
@@ -53,19 +53,19 @@ sudo sysctl --system && sudo systemctl restart docker
 Selama sudah apt update muncul pesan bahwa berkas rilis dianggap belum berlaku untuk 1 jam 26 menit ke depan, disertai keterangan Not Upgrading: 102. Penyebabnya adalah jam di dalam WSL yang tertinggal dari waktu sebenarnya, sehingga tanda tangan berkas rilis dinilai belum valid secara temporal. Perbaikan dilakukan dengan menyelaraskan jam terhadap perangkat keras melalui sudo hwclock -s. Kejadian ini menegaskan bahwa verifikasi integritas repositori tidak hanya bergantung pada kunci kriptografis, tetapi juga pada ketepatan waktu sistem.
 
 ### 3.3 Perebutan port 8080 oleh proses lain pada loopback IPv6
-![](img/bab2/media/740df78d0f8a013ac32c05efdd82f9fdd5c652a3.png)
+![](img/740df78d0f8a013ac32c05efdd82f9fdd5c652a3.png)
 
 *Gambar 4. Peramban menampilkan ERR_EMPTY_RESPONSE pada localhost:8080.*
 
 Gejala: container Nginx berjalan normal dan dapat diakses melalui curl dari dalam WSL, tetapi peramban pada host menampilkan ERR_EMPTY_RESPONSE. Diagnosis bertahap dilakukan sebagai berikut. Pertama, pesan galat dibedakan dari ERR_CONNECTION_REFUSED; koneksi TCP diterima lalu ditutup tanpa mengirim data, sehingga dapat disimpulkan ada proses yang mendengarkan pada port tersebut. Kedua, keberhasilan curl dari dalam WSL mengisolasi masalah ke sisi host. Ketiga, kepemilikan port diperiksa melalui netstat.
 
-![](img/bab2/media/13a346e62cc814bb2f100989d537e1384df6bb51.png)
+![](img/13a346e62cc814bb2f100989d537e1384df6bb51.png)
 
 *Gambar 5. Tiga pengikatan berbeda pada port 8080.*
 
 Hasilnya memperlihatkan dua proses berbeda: PID 17100 mengikat 0.0.0.0 dan \[::\] sebagai relai port Docker, sedangkan PID 6780 mengikat khusus \[::1\], yaitu loopback IPv6. Peramban menerjemahkan localhost ke ::1 terlebih dahulu, dan pengikatan yang lebih spesifik selalu mengalahkan pengikatan wildcard, sehingga permintaan mendarat pada proses yang salah. Verifikasi akhir dilakukan dengan mengakses alamat IPv4 secara eksplisit.
 
-![](img/bab2/media/66bda65ddfb2794800e86cea18d5ce0c96793135.png)
+![](img/66bda65ddfb2794800e86cea18d5ce0c96793135.png)
 
 *Gambar 6. Akses melalui 127.0.0.1:8080 berhasil, membuktikan diagnosis resolusi ::1.*
 
@@ -74,7 +74,7 @@ Terdapat ironi yang layak dicatat: protokol IPv6 menjadi penyebab dua kegagalan 
 ## 4. Bukti Eksekusi Container dan Image
 Container Nginx dijalankan dengan pemetaan port 8080 pada host. Log container memperlihatkan detail yang relevan dengan landasan teori bab ini.
 
-![](img/bab2/media/9577bae2d6faf7d7c0e9b8048eff0f8e959249c1.png)
+![](img/9577bae2d6faf7d7c0e9b8048eff0f8e959249c1.png)
 
 *Gambar 7. Log Nginx dan hasil curl pada port 8080.*
 
@@ -82,16 +82,16 @@ Baris OS: Linux 6.6.87.2-microsoft-standard-WSL2 pada log tersebut merupakan buk
 
 Selanjutnya dibangun image sendiri melalui Dockerfile berbasis nginx:1.26-alpine.
 
-![](img/bab2/media/8323c6ae3da754e58d037106732573a65ae97614.png)
+![](img/8323c6ae3da754e58d037106732573a65ae97614.png)
 
 *Gambar 8. Proses docker build image pens-web:1.0.*
 
-![](img/bab2/media/f8a4e1f64dba0908f589d0ad7bb87536f9290a67.png)
+![](img/f8a4e1f64dba0908f589d0ad7bb87536f9290a67.png)
 
 *Gambar 9. Image pens-web:1.0 diakses melalui 127.0.0.1:9090.*
 
 ## 5. Analisis Lapisan Image
-![](img/bab2/media/51d229f65710ee46b343eb29a1d618ef036c0602.png)
+![](img/51d229f65710ee46b343eb29a1d618ef036c0602.png)
 
 *Gambar 10. Lapisan teratas pens-web:1.0 hasil docker history.*
 
@@ -100,7 +100,7 @@ Hanya empat lapisan teratas yang berumur 4 menit, yaitu CMD, EXPOSE, COPY, dan L
 Sebagai catatan keterbatasan, pembanding yang digunakan adalah nginx:1.26 berbasis Debian, sedangkan image custom dibangun di atas varian Alpine. Selisih ukuran 279 MB berbanding 72,2 MB karena itu mencakup dua faktor sekaligus, yaitu perbedaan basis distribusi dan penambahan lapisan sendiri, bukan semata akibat instruksi pada Dockerfile.
 
 ## 6. Pembuktian Perbedaan EXPOSE dan Pemetaan Port
-![](img/bab2/media/5848a82c51f6e5266c2466cde3cf5a0e3c3ac13a.png)
+![](img/5848a82c51f6e5266c2466cde3cf5a0e3c3ac13a.png)
 
 *Gambar 11. Container tanpa -p tidak dapat diakses meskipun EXPOSE 80 tercantum.*
 

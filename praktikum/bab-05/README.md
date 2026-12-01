@@ -19,17 +19,17 @@
 Praktikum ini menjalankan PostgreSQL dan pgAdmin dalam satu stack Compose, sekaligus menguji perilaku init script terhadap volume yang sudah terisi dan membuktikan backup-restore lewat pengujian nyata, bukan sekadar menjalankan perintah. Seluruh langkah dikerjakan di ~/docker-lab/bab-5 pada WSL2, dengan port 5432 dan 5050 diikat ke 127.0.0.1 seperti kebiasaan sejak Bab 2.
 
 ## 2. Bukti Persiapan dan Eksekusi Awal
-![](img/bab5/media/ea2e9ec67da2aa51325f1655a8790a7fe545807b.png)
+![](img/ea2e9ec67da2aa51325f1655a8790a7fe545807b.png)
 
 *Gambar 1. Struktur direktori kerja Bab 5 dengan subdirektori init dan backup.*
 
-![](img/bab5/media/9c42d447dd3ca9585cf2b8c17bcd4c6a89a0217c.png)
+![](img/9c42d447dd3ca9585cf2b8c17bcd4c6a89a0217c.png)
 
 *Gambar 2. Berkas compose.yaml dengan dua service, postgres-db dan pgadmin, serta volume pg-data.*
 
 Healthcheck postgres-db memakai pg_isready, dan kedua service dipublikasikan ke 127.0.0.1 saja, berbeda dari naskah asli yang membuka ke semua antarmuka.
 
-![](img/bab5/media/fc2e025f3dd645e0e547d4a6a8d68953bcdd1a1c.png)
+![](img/fc2e025f3dd645e0e547d4a6a8d68953bcdd1a1c.png)
 
 *Gambar 3. Init script 01-schema.sql dan docker compose up menampilkan proses inisialisasi cluster PostgreSQL.*
 
@@ -37,13 +37,13 @@ Gambar 3 menunjukkan PostgreSQL mengatur locale en_US.utf8, encoding UTF8, dan m
 
 ## 3. Analisis Masalah dan Diagnosis
 ### 3.1 Kesalahan nama container pada docker exec
-![](img/bab5/media/1e5704f9b53ad96518af4b97d14a796047415b29.png)
+![](img/1e5704f9b53ad96518af4b97d14a796047415b29.png)
 
 *Gambar 4. Perintah docker exec -it postgres-db gagal, lalu berhasil setelah nama container diperbaiki.*
 
 Perintah docker exec -it postgres-db psql ... gagal dengan pesan No such container. Sebabnya, Compose v2 menambahkan prefix nama direktori project ke nama container, sehingga nama sebenarnya bab-5-postgres-db-1, bukan postgres-db seperti di naskah. Setelah dicek lewat docker ps dan nama yang benar dipakai, perintah berhasil.
 
-![](img/bab5/media/16de038f189464fb8f0d1537cd901b8166a29d2b.png)
+![](img/16de038f189464fb8f0d1537cd901b8166a29d2b.png)
 
 *Gambar 5. Tabel students terdaftar melalui pemanggilan psql dengan nama container yang benar.*
 
@@ -51,44 +51,44 @@ Perintah docker exec -it postgres-db psql ... gagal dengan pesan No such contain
 Perbedaan ini ditemukan langsung di praktikum. docker exec bekerja di level container dan tidak mengenal konsep service Compose, sehingga wajib memakai nama container hasil penamaan otomatis. docker compose exec justru membaca compose.yaml, mencocokkan nama service, lalu menerjemahkannya sendiri ke nama container sesungguhnya. Karena itu docker compose exec postgres-db langsung bisa dipakai tanpa perlu tahu nama container aslinya.
 
 ### 3.3 Pembuktian init script hanya berjalan sekali
-![](img/bab5/media/5e7f17ba737c6cc86887b46996b64bd042c191ab.png)
+![](img/5e7f17ba737c6cc86887b46996b64bd042c191ab.png)
 
 *Gambar 6. Baris tambahan pada init script tidak muncul setelah container di-restart.*
 
 Satu baris INSERT ditambahkan ke init/01-schema.sql, lalu container di-restart. SELECT tetap menunjukkan dua baris lama, bukan tiga. Ini membuktikan image resmi PostgreSQL hanya menjalankan berkas initdb.d saat volume data kosong — karena volume di praktikum ini sudah terisi, proses inisialisasi dilewati pada restart berikutnya.
 
 ### 3.4 Kegagalan koneksi pgAdmin akibat kesalahan referensi alamat
-![](img/bab5/media/fa314291dc3da074d8889a392963a7c88305f410.png)
+![](img/fa314291dc3da074d8889a392963a7c88305f410.png)
 
 *Gambar 7. Percobaan koneksi awal menggunakan 127.0.0.1 gagal; perbaikan menggunakan nama service postgres-db berhasil.*
 
 Pendaftaran server pgAdmin dengan host 127.0.0.1 gagal dengan connection refused. Sebabnya, pgAdmin berjalan di container sendiri (bab-5-pgadmin-1), sehingga 127.0.0.1 yang dipanggilnya merujuk ke dirinya sendiri, bukan ke host. Perbaikannya mengganti host menjadi nama service postgres-db dengan port internal 5432, bukan port yang sudah dipetakan ke host.
 
-![](img/bab5/media/f3d7be25767a564cf7991023aec85450cf22cdc9.png)
+![](img/f3d7be25767a564cf7991023aec85450cf22cdc9.png)
 
 *Gambar 8. pgAdmin berhasil terkoneksi, menampilkan struktur database labdb lengkap dengan tabel students dan grafik aktivitas transaksi.*
 
 ## 4. Backup dan Restore
-![](img/bab5/media/20b5bcc150c3204ad54c279a5f3fe40fc3247754.png)
+![](img/20b5bcc150c3204ad54c279a5f3fe40fc3247754.png)
 
 *Gambar 9. Proses pg_dump menghasilkan berkas labdb.dump berukuran 3118 byte pada direktori host.*
 
 pg_dump dijalankan lewat docker compose exec dengan opsi -Fc, menghasilkan berkas di direktori backup yang sudah di-bind mount ke host. Berkas tercatat milik root karena ditulis oleh proses di dalam container, bukan oleh pengguna host.
 
-![](img/bab5/media/945204a7a237bab96c3756f248d30c817981e309.png)
+![](img/945204a7a237bab96c3756f248d30c817981e309.png)
 
 *Gambar 10. pg_restore terhadap database labdb sendiri menghasilkan data yang identik dengan sebelum restore.*
 
 Restore pertama dilakukan ke database labdb sendiri, sumber backup yang sama. Hasilnya dua baris data identik dengan sebelum restore — perintah berjalan tanpa galat, tapi ini belum bukti kuat, sebab dump yang rusak sebagian pun bisa tampak berhasil kalau dipulihkan ke tempat yang datanya sudah sama.
 
-![](img/bab5/media/1013fd2bb427bcd321ee8d4ed87ff0c3bac33f36.png)
+![](img/1013fd2bb427bcd321ee8d4ed87ff0c3bac33f36.png)
 
 *Gambar 11. Restore ke database labdb_restore_test yang baru dibuat, dengan jumlah baris yang sama persis dengan labdb.*
 
 Pengujian kedua memulihkan dump ke database baru, labdb_restore_test, yang sebelumnya kosong. Hasil count(\*) di kedua database sama-sama dua baris. Karena database tujuan benar-benar kosong sebelumnya, hasil ini jauh lebih meyakinkan — tidak ada data lama yang bisa menutupi kegagalan restore sebagian.
 
 ## 5. Pembuktian Constraint
-![](img/bab5/media/ceb1f38d3868c9b048a77c878f2c836b24beffeb.png)
+![](img/ceb1f38d3868c9b048a77c878f2c836b24beffeb.png)
 
 *Gambar 12. Percobaan menyisipkan NRP duplikat ditolak oleh unique constraint.*
 
@@ -149,7 +149,7 @@ Opsi -v menghapus named volume di compose.yaml, termasuk pg-data yang menyimpan 
 | Restore sudah diuji, bukan hanya diasumsikan berhasil | Terpenuhi  | Gambar 10, 11 |
 
 ## 10. Kesimpulan
-![](img/bab5/media/7c7e036cb6bc288774b61b40abc78278339bad86.png)
+![](img/7c7e036cb6bc288774b61b40abc78278339bad86.png)
 
 *Gambar 13. Pembersihan container, network, dan penghentian stack setelah seluruh bukti terkumpul.*
 
