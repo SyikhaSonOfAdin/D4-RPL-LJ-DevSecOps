@@ -22,7 +22,7 @@ git submodule update --init --recursive
 ## Memperbarui ke commit terbaru repo kelompok
 
 ```bash
-git submodule update --remote uts/axon-sales-frontend uts/axon-sales-backend
-git add uts
+git submodule update --remote praktikum/uts/axon-sales-frontend praktikum/uts/axon-sales-backend
+git add praktikum/uts
 git commit -m "Perbarui submodule UTS"
 ```

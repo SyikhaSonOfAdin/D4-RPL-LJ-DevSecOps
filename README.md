@@ -6,7 +6,7 @@ Materi praktikum bersumber dari buku ajar **"Buku Tutorial DevSecOps Praktis Ber
 ## Laporan Praktikum dan Tugas UTS
 
 - [`praktikum/`](praktikum/): laporan praktikum Bab 1 sampai 8 (Markdown, PDF, dan DOCX), termasuk alur praktikum interaktif Bab 8.
-- [`uts/`](uts/): tugas UTS kelompok, Axon Sales Dashboard (frontend dan backend), dimuat sebagai git submodule dari organisasi `kel-2-wdevsecops`.
+- [`praktikum/uts/`](praktikum/uts/): tugas UTS kelompok, Axon Sales Dashboard (frontend dan backend), dimuat sebagai git submodule dari organisasi `kel-2-wdevsecops`.
 
 ## Identitas Mata Kuliah
 
