@@ -15,4 +15,6 @@ Setiap laporan tersedia dalam tiga format: Markdown (dibaca langsung di GitHub),
 | 7 | Monitoring dengan Prometheus, cAdvisor, Node Exporter, dan Grafana | [MD](bab-07/README.md) | [PDF](bab-07/Laporan_Praktikum_Bab7_Syikha.pdf) | [DOCX](bab-07/Laporan_Praktikum_Bab7_Syikha.docx) |
 | 8 | Hardening container, secrets, Trivy, dan private registry | [MD](bab-08/README.md) | [PDF](bab-08/Laporan_Praktikum_Bab8_Syikha.pdf) | [DOCX](bab-08/Laporan_Praktikum_Bab8_Syikha.docx) |
 
+Bab 8 juga dilengkapi [alur praktikum interaktif](bab-08/alur-praktikum-bab8.html) berisi langkah A sampai J beserta tangkapan layar dari lab. GitHub menampilkan berkas HTML sebagai kode sumber, jadi unduh berkasnya lalu buka di browser.
+
 Versi Markdown dikonversi otomatis dari DOCX, sehingga tata letaknya sedikit berbeda dari PDF. Untuk dokumen resmi, gunakan versi PDF.
