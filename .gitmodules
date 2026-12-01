@@ -1,0 +1,6 @@
+[submodule "uts/axon-sales-frontend"]
+	path = uts/axon-sales-frontend
+	url = https://github.com/kel-2-wdevsecops/axon-sales-frontend
+[submodule "uts/axon-sales-backend"]
+	path = uts/axon-sales-backend
+	url = https://github.com/kel-2-wdevsecops/axon-sales-backend
