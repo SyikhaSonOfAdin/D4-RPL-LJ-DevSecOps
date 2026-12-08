@@ -15,6 +15,7 @@ Setiap laporan tersedia dalam tiga format: Markdown (dibaca langsung di GitHub),
 | 6 (PMB) | Centralized logging pada aplikasi PMB dan uji ketahanan saat log-db mati | [MD](bab-06-pmb/README.md) | [PDF](bab-06-pmb/Laporan_Praktikum_Bab6_PMB_Syikha.pdf) | [DOCX](bab-06-pmb/Laporan_Praktikum_Bab6_PMB_Syikha.docx) |
 | 7 | Monitoring dengan Prometheus, cAdvisor, Node Exporter, dan Grafana | [MD](bab-07/README.md) | [PDF](bab-07/Laporan_Praktikum_Bab7_Syikha.pdf) | [DOCX](bab-07/Laporan_Praktikum_Bab7_Syikha.docx) |
 | 8 | Hardening container, secrets, Trivy, dan private registry | [MD](bab-08/README.md) | [PDF](bab-08/Laporan_Praktikum_Bab8_Syikha.pdf) | [DOCX](bab-08/Laporan_Praktikum_Bab8_Syikha.docx) |
+| 9 | Identity and Access Management dengan Keycloak, OIDC, dan RBAC | [MD](bab-09/README.md) | [PDF](bab-09/Laporan_Praktikum_Bab9_Syikha.pdf) | [DOCX](bab-09/Laporan_Praktikum_Bab9_Syikha.docx) |
 
 Bab 6 punya dua laporan: versi stack cheatsheet (`bab-06/`) dan versi aplikasi PMB (`bab-06-pmb/`).
 
